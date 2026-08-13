@@ -27,6 +27,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.franckmbeutcha.interactiveflight.ui.components.AirportField
 import com.franckmbeutcha.interactiveflight.ui.components.BottomNavigationBar
 import com.franckmbeutcha.interactiveflight.ui.theme.InteractiveFlightTheme
 import kotlinx.coroutines.launch
@@ -53,6 +54,26 @@ fun RouteExplorerScreen(
         snackbarHost = { SnackbarHost(snackbarHostState) }
     ) { innerPadding ->
         Column(modifier = Modifier.padding(innerPadding)) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                AirportField(
+                    label = "From",
+                    airport = uiState.departure,
+                    onClick = viewModel::onFromFieldTapped,
+                    modifier = Modifier.weight(1f)
+                )
+                AirportField(
+                    label = "To",
+                    airport = uiState.destination,
+                    onClick = viewModel::onToFieldTapped,
+                    modifier = Modifier.weight(1f)
+                )
+            }
+
             if (uiState.route == null) {
                 Text(
                     text = "Select two airports to explore a route",
