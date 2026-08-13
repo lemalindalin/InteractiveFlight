@@ -1,5 +1,10 @@
 package com.franckmbeutcha.interactiveflight.ui.explorer
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -8,9 +13,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountCircle
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Button
+import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -85,14 +92,30 @@ fun RouteExplorerScreen(
                 )
             }
 
-            Button(
-                onClick = viewModel::onShowRouteClicked,
-                enabled = uiState.canShowRoute,
+            Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(16.dp)
+                    .padding(16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Text(text = "Show Route")
+                Button(
+                    onClick = viewModel::onShowRouteClicked,
+                    enabled = uiState.canShowRoute,
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Text(text = "Show Route")
+                }
+
+                AnimatedVisibility(
+                    visible = uiState.departure != null || uiState.destination != null,
+                    enter = fadeIn() + scaleIn(),
+                    exit = fadeOut() + scaleOut()
+                ) {
+                    FilledTonalIconButton(onClick = viewModel::onClearRoute) {
+                        Icon(imageVector = Icons.Default.Close, contentDescription = "Clear route")
+                    }
+                }
             }
 
             if (uiState.route == null) {
