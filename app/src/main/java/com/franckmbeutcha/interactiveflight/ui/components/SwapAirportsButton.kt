@@ -4,7 +4,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.SwapHoriz
+import androidx.compose.material.icons.filled.SwapVert
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
@@ -38,7 +38,7 @@ fun SwapAirportsButton(
         shape = CircleShape
     ) {
         Icon(
-            imageVector = Icons.Default.SwapHoriz,
+            imageVector = Icons.Default.SwapVert,
             contentDescription = "Swap departure and destination",
             modifier = Modifier.rotate(rotation)
         )

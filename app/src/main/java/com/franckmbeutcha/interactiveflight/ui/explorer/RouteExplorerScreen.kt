@@ -28,6 +28,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.franckmbeutcha.interactiveflight.ui.components.AirportField
+import com.franckmbeutcha.interactiveflight.ui.components.AirportSearchSheet
 import com.franckmbeutcha.interactiveflight.ui.components.BottomNavigationBar
 import com.franckmbeutcha.interactiveflight.ui.components.SwapAirportsButton
 import com.franckmbeutcha.interactiveflight.ui.theme.InteractiveFlightTheme
@@ -62,19 +63,24 @@ fun RouteExplorerScreen(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                AirportField(
-                    label = "From",
-                    airport = uiState.departure,
-                    onClick = viewModel::onFromFieldTapped,
-                    modifier = Modifier.weight(1f)
-                )
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    AirportField(
+                        label = "From",
+                        airport = uiState.departure,
+                        onClick = viewModel::onFromFieldTapped,
+                        onClear = viewModel::onDepartureCleared
+                    )
+                    AirportField(
+                        label = "To",
+                        airport = uiState.destination,
+                        onClick = viewModel::onToFieldTapped,
+                        onClear = viewModel::onDestinationCleared
+                    )
+                }
                 SwapAirportsButton(onClick = viewModel::onSwapAirports)
-                AirportField(
-                    label = "To",
-                    airport = uiState.destination,
-                    onClick = viewModel::onToFieldTapped,
-                    modifier = Modifier.weight(1f)
-                )
             }
 
             if (uiState.route == null) {
@@ -84,6 +90,16 @@ fun RouteExplorerScreen(
                     modifier = Modifier.padding(16.dp)
                 )
             }
+        }
+
+        if (uiState.isSearchSheetVisible) {
+            AirportSearchSheet(
+                searchQuery = uiState.searchQuery,
+                searchResults = uiState.searchResults,
+                onQueryChanged = viewModel::onSearchQueryChanged,
+                onAirportSelected = viewModel::onAirportSelected,
+                onDismiss = viewModel::onSearchDismissed
+            )
         }
     }
 }

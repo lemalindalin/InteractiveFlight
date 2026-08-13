@@ -1,16 +1,18 @@
 package com.franckmbeutcha.interactiveflight.ui.components
 
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material3.Card
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -27,18 +29,19 @@ fun AirportField(
     label: String,
     airport: Airport?,
     onClick: () -> Unit,
+    onClear: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Card(
         onClick = onClick,
-        modifier = modifier,
+        modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp)
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(16.dp),
-            verticalAlignment = Alignment.Top
+                .padding(start = 16.dp, end = 4.dp, top = 8.dp, bottom = 8.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
             Icon(
                 imageVector = Icons.Default.LocationOn,
@@ -46,36 +49,19 @@ fun AirportField(
                 tint = if (airport != null) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
             )
             Spacer(modifier = Modifier.width(12.dp))
-            Column {
-                Text(
-                    text = label,
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                if (airport != null) {
-                    Row(verticalAlignment = Alignment.Bottom) {
-                        Text(
-                            text = airport.iataCode,
-                            style = MaterialTheme.typography.headlineSmall,
-                            fontWeight = FontWeight.Bold
-                        )
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Text(
-                            text = airport.name,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                    Text(
-                        text = airport.city,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                } else {
-                    Text(
-                        text = "Select airport",
-                        style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+            Text(
+                text = airport?.let { "${it.city} (${it.iataCode})" } ?: label,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = if (airport != null) FontWeight.Bold else FontWeight.Normal,
+                color = if (airport != null) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.weight(1f)
+            )
+            if (airport != null) {
+                IconButton(onClick = onClear, modifier = Modifier.size(36.dp)) {
+                    Icon(
+                        imageVector = Icons.Default.Close,
+                        contentDescription = "Clear $label airport",
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }
@@ -87,7 +73,7 @@ fun AirportField(
 @Composable
 private fun AirportFieldEmptyPreview() {
     InteractiveFlightTheme(darkTheme = true, dynamicColor = false) {
-        AirportField(label = "From", airport = null, onClick = {})
+        AirportField(label = "From", airport = null, onClick = {}, onClear = {})
     }
 }
 
@@ -98,14 +84,15 @@ private fun AirportFieldFilledPreview() {
         AirportField(
             label = "From",
             airport = Airport(
-                iataCode = "YYZ",
-                name = "Toronto Pearson International Airport",
-                city = "Toronto",
-                country = "Canada",
-                latitude = 43.6777,
-                longitude = -79.6248
+                iataCode = "SFO",
+                name = "San Francisco International Airport",
+                city = "San Francisco",
+                country = "United States",
+                latitude = 37.6213,
+                longitude = -122.3790
             ),
-            onClick = {}
+            onClick = {},
+            onClear = {}
         )
     }
 }

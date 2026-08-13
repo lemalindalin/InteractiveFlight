@@ -85,8 +85,31 @@ class RouteExplorerViewModel @Inject constructor(
         recalculateRouteIfPossible()
     }
 
+    fun onDepartureCleared() {
+        clearAirport(AirportSelectionField.DEPARTURE)
+    }
+
+    fun onDestinationCleared() {
+        clearAirport(AirportSelectionField.DESTINATION)
+    }
+
     fun onClearRoute() {
         _uiState.value = RouteExplorerUiState()
+    }
+
+    private fun clearAirport(field: AirportSelectionField) {
+        _uiState.update { current ->
+            val newDeparture = if (field == AirportSelectionField.DEPARTURE) null else current.departure
+            val newDestination = if (field == AirportSelectionField.DESTINATION) null else current.destination
+
+            current.copy(
+                departure = newDeparture,
+                destination = newDestination,
+                errorMessage = validateAirportSelection(newDeparture, newDestination),
+                route = null,
+                isRouteLoading = false
+            )
+        }
     }
 
     private fun recalculateRouteIfPossible() {

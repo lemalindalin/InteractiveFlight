@@ -110,4 +110,47 @@ class RouteExplorerViewModelTest {
         assertEquals("toronto", state.searchQuery)
         assertTrue(state.searchResults.isNotEmpty())
     }
+
+    @Test
+    fun `clearing departure removes only departure`() {
+        viewModel.onFromFieldTapped()
+        viewModel.onAirportSelected(yyz)
+        viewModel.onToFieldTapped()
+        viewModel.onAirportSelected(lhr)
+
+        viewModel.onDepartureCleared()
+
+        val state = viewModel.uiState.value
+        assertNull(state.departure)
+        assertEquals(lhr, state.destination)
+    }
+
+    @Test
+    fun `clearing destination removes only destination`() {
+        viewModel.onFromFieldTapped()
+        viewModel.onAirportSelected(yyz)
+        viewModel.onToFieldTapped()
+        viewModel.onAirportSelected(lhr)
+
+        viewModel.onDestinationCleared()
+
+        val state = viewModel.uiState.value
+        assertEquals(yyz, state.departure)
+        assertNull(state.destination)
+    }
+
+    @Test
+    fun `clearing a field also clears the error message and any route`() {
+        viewModel.onFromFieldTapped()
+        viewModel.onAirportSelected(yyz)
+        viewModel.onToFieldTapped()
+        viewModel.onAirportSelected(yyz)
+        assertEquals("Departure and destination must be different.", viewModel.uiState.value.errorMessage)
+
+        viewModel.onDestinationCleared()
+
+        val state = viewModel.uiState.value
+        assertNull(state.errorMessage)
+        assertNull(state.route)
+    }
 }
