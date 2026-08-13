@@ -3,6 +3,7 @@
 /local.properties
 /.idea/
 /skills/
+/.kotlin/
 .DS_Store
 /build/
 /captures/
