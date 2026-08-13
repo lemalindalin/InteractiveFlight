@@ -5,6 +5,8 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -38,6 +40,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.franckmbeutcha.interactiveflight.ui.components.AirportRouteSelector
 import com.franckmbeutcha.interactiveflight.ui.components.AirportSearchSheet
 import com.franckmbeutcha.interactiveflight.ui.components.BottomNavigationBar
+import com.franckmbeutcha.interactiveflight.ui.components.RouteInfoCard
 import com.franckmbeutcha.interactiveflight.ui.components.SwapAirportsButton
 import com.franckmbeutcha.interactiveflight.ui.theme.InteractiveFlightTheme
 import kotlinx.coroutines.launch
@@ -118,12 +121,23 @@ fun RouteExplorerScreen(
                 }
             }
 
-            if (uiState.route == null) {
+            val route = uiState.route
+            if (route == null) {
                 Text(
                     text = "Select two airports to explore a route",
                     style = MaterialTheme.typography.bodyMedium,
                     modifier = Modifier.padding(16.dp)
                 )
+            }
+
+            AnimatedVisibility(
+                visible = route != null,
+                enter = fadeIn() + slideInVertically { it / 2 },
+                exit = fadeOut() + slideOutVertically { it / 2 }
+            ) {
+                route?.let {
+                    RouteInfoCard(route = it, modifier = Modifier.padding(16.dp))
+                }
             }
         }
 
