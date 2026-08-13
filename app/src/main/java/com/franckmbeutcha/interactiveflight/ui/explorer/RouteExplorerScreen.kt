@@ -27,7 +27,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.franckmbeutcha.interactiveflight.ui.components.AirportField
+import com.franckmbeutcha.interactiveflight.ui.components.AirportRouteSelector
 import com.franckmbeutcha.interactiveflight.ui.components.AirportSearchSheet
 import com.franckmbeutcha.interactiveflight.ui.components.BottomNavigationBar
 import com.franckmbeutcha.interactiveflight.ui.components.SwapAirportsButton
@@ -63,23 +63,15 @@ fun RouteExplorerScreen(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Column(
-                    modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    AirportField(
-                        label = "From",
-                        airport = uiState.departure,
-                        onClick = viewModel::onFromFieldTapped,
-                        onClear = viewModel::onDepartureCleared
-                    )
-                    AirportField(
-                        label = "To",
-                        airport = uiState.destination,
-                        onClick = viewModel::onToFieldTapped,
-                        onClear = viewModel::onDestinationCleared
-                    )
-                }
+                AirportRouteSelector(
+                    departure = uiState.departure,
+                    destination = uiState.destination,
+                    onDepartureClick = viewModel::onFromFieldTapped,
+                    onDestinationClick = viewModel::onToFieldTapped,
+                    onClearDeparture = viewModel::onDepartureCleared,
+                    onClearDestination = viewModel::onDestinationCleared,
+                    modifier = Modifier.weight(1f)
+                )
                 SwapAirportsButton(onClick = viewModel::onSwapAirports)
             }
 
