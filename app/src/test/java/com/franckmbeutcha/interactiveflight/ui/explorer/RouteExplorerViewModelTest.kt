@@ -2,6 +2,8 @@ package com.franckmbeutcha.interactiveflight.ui.explorer
 
 import com.franckmbeutcha.interactiveflight.domain.model.Airport
 import com.franckmbeutcha.interactiveflight.domain.repository.AirportRepository
+import com.franckmbeutcha.interactiveflight.domain.usecase.CalculateDistanceUseCase
+import com.franckmbeutcha.interactiveflight.domain.usecase.CalculateFlightRouteUseCase
 import com.franckmbeutcha.interactiveflight.domain.usecase.ValidateAirportSelectionUseCase
 import io.mockk.every
 import io.mockk.mockk
@@ -25,7 +27,11 @@ class RouteExplorerViewModelTest {
         airportRepository = mockk {
             every { search(any()) } returns allAirports
         }
-        viewModel = RouteExplorerViewModel(airportRepository, ValidateAirportSelectionUseCase())
+        viewModel = RouteExplorerViewModel(
+            airportRepository,
+            ValidateAirportSelectionUseCase(),
+            CalculateFlightRouteUseCase(CalculateDistanceUseCase())
+        )
     }
 
     @Test
