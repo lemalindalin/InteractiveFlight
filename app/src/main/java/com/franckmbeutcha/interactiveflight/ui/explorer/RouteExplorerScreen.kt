@@ -29,6 +29,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.franckmbeutcha.interactiveflight.ui.components.AirportField
 import com.franckmbeutcha.interactiveflight.ui.components.BottomNavigationBar
+import com.franckmbeutcha.interactiveflight.ui.components.SwapAirportsButton
 import com.franckmbeutcha.interactiveflight.ui.theme.InteractiveFlightTheme
 import kotlinx.coroutines.launch
 
@@ -58,6 +59,7 @@ fun RouteExplorerScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 AirportField(
@@ -66,6 +68,7 @@ fun RouteExplorerScreen(
                     onClick = viewModel::onFromFieldTapped,
                     modifier = Modifier.weight(1f)
                 )
+                SwapAirportsButton(onClick = viewModel::onSwapAirports)
                 AirportField(
                     label = "To",
                     airport = uiState.destination,
