@@ -14,16 +14,22 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.franckmbeutcha.interactiveflight.ui.components.BottomNavigationBar
 import com.franckmbeutcha.interactiveflight.ui.theme.InteractiveFlightTheme
+import kotlinx.coroutines.launch
 
 @Composable
 fun RouteExplorerScreen(
@@ -31,10 +37,20 @@ fun RouteExplorerScreen(
     viewModel: RouteExplorerViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val snackbarHostState = remember { SnackbarHostState() }
+    val coroutineScope = rememberCoroutineScope()
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
-        topBar = { RouteExplorerHeader() }
+        topBar = { RouteExplorerHeader() },
+        bottomBar = {
+            BottomNavigationBar(
+                onNonExploreItemSelected = {
+                    coroutineScope.launch { snackbarHostState.showSnackbar("Coming soon") }
+                }
+            )
+        },
+        snackbarHost = { SnackbarHost(snackbarHostState) }
     ) { innerPadding ->
         Column(modifier = Modifier.padding(innerPadding)) {
             if (uiState.route == null) {
