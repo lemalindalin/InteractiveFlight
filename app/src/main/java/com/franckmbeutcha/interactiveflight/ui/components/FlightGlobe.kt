@@ -15,6 +15,7 @@ import com.franckmbeutcha.interactiveflight.domain.model.FlightRoute
 import com.franckmbeutcha.interactiveflight.ui.theme.InteractiveFlightTheme
 import com.mapbox.android.gestures.MoveGestureDetector
 import com.mapbox.geojson.Point
+import com.mapbox.maps.EdgeInsets
 import com.mapbox.maps.MapboxExperimental
 import com.mapbox.maps.extension.compose.MapEffect
 import com.mapbox.maps.extension.compose.MapboxMap
@@ -28,6 +29,7 @@ import com.mapbox.maps.extension.compose.style.projection.generated.Projection
 import com.mapbox.maps.extension.compose.style.standard.LightPresetValue
 import com.mapbox.maps.extension.compose.style.standard.MapboxStandardSatelliteStyle
 import com.mapbox.maps.extension.compose.style.standard.rememberStandardSatelliteStyleState
+import com.mapbox.maps.plugin.animation.MapAnimationOptions
 import com.mapbox.maps.plugin.gestures.OnMoveListener
 import com.mapbox.maps.plugin.gestures.gestures
 import kotlinx.coroutines.awaitCancellation
@@ -39,6 +41,10 @@ private const val InitialCenterLatitude = 20.0
 private const val InitialZoom = 0.5
 private const val AutoRotationTickMillis = 50L
 private const val AutoRotationDegreesPerSecond = 360.0 / 90.0
+
+private const val RouteCameraFlyToDurationMillis = 1400L
+private const val RouteCameraFramingPaddingPx = 120.0
+private const val RouteCameraMaxZoom = 6.0
 
 private val DepartureMarkerColor = Color(0xFF4D7CFF)
 private val DestinationMarkerColor = Color(0xFFA348E0)
@@ -111,6 +117,32 @@ fun FlightGlobe(
                 center(Point.fromLngLat(longitude, InitialCenterLatitude))
             }
         }
+    }
+
+    LaunchedEffect(route) {
+        if (route == null) return@LaunchedEffect
+        isAutoRotating = false
+
+        val coordinates = listOf(
+            Point.fromLngLat(route.departure.longitude, route.departure.latitude),
+            Point.fromLngLat(route.destination.longitude, route.destination.latitude)
+        )
+        val cameraOptions = mapViewportState.cameraForCoordinates(
+            coordinates = coordinates,
+            coordinatesPadding = EdgeInsets(
+                RouteCameraFramingPaddingPx,
+                RouteCameraFramingPaddingPx,
+                RouteCameraFramingPaddingPx,
+                RouteCameraFramingPaddingPx
+            ),
+            maxZoom = RouteCameraMaxZoom
+        )
+        mapViewportState.flyTo(
+            cameraOptions = cameraOptions,
+            animationOptions = MapAnimationOptions.Builder()
+                .duration(RouteCameraFlyToDurationMillis)
+                .build()
+        )
     }
 }
 
