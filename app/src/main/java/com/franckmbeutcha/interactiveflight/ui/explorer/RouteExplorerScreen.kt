@@ -41,6 +41,7 @@ import com.franckmbeutcha.interactiveflight.ui.components.AirportRouteSelector
 import com.franckmbeutcha.interactiveflight.ui.components.AirportSearchSheet
 import com.franckmbeutcha.interactiveflight.ui.components.BottomNavigationBar
 import com.franckmbeutcha.interactiveflight.ui.components.RouteInfoCard
+import com.franckmbeutcha.interactiveflight.ui.components.RouteLoadingIndicator
 import com.franckmbeutcha.interactiveflight.ui.components.SwapAirportsButton
 import com.franckmbeutcha.interactiveflight.ui.theme.InteractiveFlightTheme
 import kotlinx.coroutines.launch
@@ -122,7 +123,9 @@ fun RouteExplorerScreen(
             }
 
             val route = uiState.route
-            if (route == null) {
+            if (uiState.isRouteLoading) {
+                RouteLoadingIndicator()
+            } else if (route == null) {
                 Text(
                     text = "Select two airports to explore a route",
                     style = MaterialTheme.typography.bodyMedium,
