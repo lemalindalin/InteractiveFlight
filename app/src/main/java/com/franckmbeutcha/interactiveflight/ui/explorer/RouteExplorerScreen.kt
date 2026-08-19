@@ -145,6 +145,7 @@ fun RouteExplorerScreen(
             }
 
             FlightGlobe(
+                route = route,
                 modifier = Modifier
                     .fillMaxWidth()
                     .weight(1f)
