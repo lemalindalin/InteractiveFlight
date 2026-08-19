@@ -40,6 +40,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.franckmbeutcha.interactiveflight.ui.components.AirportRouteSelector
 import com.franckmbeutcha.interactiveflight.ui.components.AirportSearchSheet
 import com.franckmbeutcha.interactiveflight.ui.components.BottomNavigationBar
+import com.franckmbeutcha.interactiveflight.ui.components.FlightGlobe
 import com.franckmbeutcha.interactiveflight.ui.components.RouteInfoCard
 import com.franckmbeutcha.interactiveflight.ui.components.RouteLoadingIndicator
 import com.franckmbeutcha.interactiveflight.ui.components.SwapAirportsButton
@@ -142,6 +143,12 @@ fun RouteExplorerScreen(
                     RouteInfoCard(route = it, modifier = Modifier.padding(16.dp))
                 }
             }
+
+            FlightGlobe(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f)
+            )
         }
 
         if (uiState.isSearchSheetVisible) {
