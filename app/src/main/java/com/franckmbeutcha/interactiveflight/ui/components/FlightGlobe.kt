@@ -4,6 +4,10 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Flight
+import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -11,10 +15,13 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import com.franckmbeutcha.interactiveflight.domain.model.Airport
 import com.franckmbeutcha.interactiveflight.domain.model.FlightRoute
+import com.franckmbeutcha.interactiveflight.domain.model.GeoCoordinate
 import com.franckmbeutcha.interactiveflight.ui.theme.InteractiveFlightTheme
 import com.mapbox.android.gestures.MoveGestureDetector
 import com.mapbox.geojson.Point
@@ -24,6 +31,7 @@ import com.mapbox.maps.extension.compose.MapEffect
 import com.mapbox.maps.extension.compose.MapboxMap
 import com.mapbox.maps.extension.compose.MapboxMapComposable
 import com.mapbox.maps.extension.compose.animation.viewport.rememberMapViewportState
+import com.mapbox.maps.extension.compose.annotation.ViewAnnotation
 import com.mapbox.maps.extension.compose.annotation.generated.CircleAnnotation
 import com.mapbox.maps.extension.compose.annotation.generated.CircleAnnotationState
 import com.mapbox.maps.extension.compose.annotation.generated.PointAnnotation
@@ -37,6 +45,11 @@ import com.mapbox.maps.extension.compose.style.standard.rememberStandardSatellit
 import com.mapbox.maps.plugin.animation.MapAnimationOptions
 import com.mapbox.maps.plugin.gestures.OnMoveListener
 import com.mapbox.maps.plugin.gestures.gestures
+import com.mapbox.maps.viewannotation.geometry
+import com.mapbox.maps.viewannotation.viewAnnotationOptions
+import kotlin.math.atan2
+import kotlin.math.cos
+import kotlin.math.sin
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
@@ -64,6 +77,12 @@ private const val RouteLineWidth = 3.5
 private const val RouteLineOpacity = 0.9
 private const val RouteLineDrawDurationMillis = 1600
 private const val RouteLineMinimumPoints = 2
+
+private val PlaneIconColor = Color.White
+private val PlaneIconSize = 22.dp
+private const val PlaneFlightDurationMillis = 4000
+private const val PlaneStartDelayMillis = 1600L
+private const val PlaneIconBaseHeadingDegrees = 0.0
 
 @OptIn(MapboxExperimental::class)
 @Composable
@@ -115,6 +134,7 @@ fun FlightGlobe(
             RoutePolyline(route = route)
             AirportMarker(airport = route.departure, accentColor = DepartureMarkerColor)
             AirportMarker(airport = route.destination, accentColor = DestinationMarkerColor)
+            RoutePlane(route = route)
         }
     }
 
@@ -185,6 +205,65 @@ private fun RoutePolyline(route: FlightRoute) {
         lineState.lineOpacity = RouteLineOpacity
         PolylineAnnotation(points = points, polylineAnnotationState = lineState)
     }
+}
+
+@Composable
+@MapboxMapComposable
+private fun RoutePlane(route: FlightRoute) {
+    if (route.coordinates.size < 2) return
+
+    val progress = remember(route) { Animatable(0f) }
+
+    LaunchedEffect(route) {
+        progress.snapTo(0f)
+        delay(PlaneStartDelayMillis)
+        while (true) {
+            progress.snapTo(0f)
+            progress.animateTo(
+                targetValue = 1f,
+                animationSpec = tween(durationMillis = PlaneFlightDurationMillis, easing = LinearEasing)
+            )
+        }
+    }
+
+    val lastIndex = route.coordinates.size - 1
+    val segmentPosition = (progress.value * lastIndex).coerceIn(0f, lastIndex.toFloat())
+    val segmentIndex = segmentPosition.toInt().coerceIn(0, lastIndex - 1)
+    val segmentFraction = segmentPosition - segmentIndex
+    val from = route.coordinates[segmentIndex]
+    val to = route.coordinates[segmentIndex + 1]
+
+    val currentPoint = GeoCoordinate(
+        latitude = from.latitude + (to.latitude - from.latitude) * segmentFraction,
+        longitude = from.longitude + (to.longitude - from.longitude) * segmentFraction
+    )
+    val headingDegrees = bearingDegrees(from, to)
+
+    ViewAnnotation(
+        options = viewAnnotationOptions {
+            geometry(Point.fromLngLat(currentPoint.longitude, currentPoint.latitude))
+        }
+    ) {
+        Icon(
+            imageVector = Icons.Filled.Flight,
+            contentDescription = null,
+            tint = PlaneIconColor,
+            modifier = Modifier
+                .size(PlaneIconSize)
+                .rotate((headingDegrees - PlaneIconBaseHeadingDegrees).toFloat())
+        )
+    }
+}
+
+private fun bearingDegrees(from: GeoCoordinate, to: GeoCoordinate): Double {
+    val lat1 = Math.toRadians(from.latitude)
+    val lat2 = Math.toRadians(to.latitude)
+    val deltaLon = Math.toRadians(to.longitude - from.longitude)
+
+    val y = sin(deltaLon) * cos(lat2)
+    val x = cos(lat1) * sin(lat2) - sin(lat1) * cos(lat2) * cos(deltaLon)
+
+    return (Math.toDegrees(atan2(y, x)) + 360.0).mod(360.0)
 }
 
 @Composable
