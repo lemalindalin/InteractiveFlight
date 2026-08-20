@@ -1,5 +1,8 @@
 package com.franckmbeutcha.interactiveflight.ui.components
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -25,6 +28,8 @@ import com.mapbox.maps.extension.compose.annotation.generated.CircleAnnotation
 import com.mapbox.maps.extension.compose.annotation.generated.CircleAnnotationState
 import com.mapbox.maps.extension.compose.annotation.generated.PointAnnotation
 import com.mapbox.maps.extension.compose.annotation.generated.PointAnnotationState
+import com.mapbox.maps.extension.compose.annotation.generated.PolylineAnnotation
+import com.mapbox.maps.extension.compose.annotation.generated.PolylineAnnotationState
 import com.mapbox.maps.extension.compose.style.projection.generated.Projection
 import com.mapbox.maps.extension.compose.style.standard.LightPresetValue
 import com.mapbox.maps.extension.compose.style.standard.MapboxStandardSatelliteStyle
@@ -53,6 +58,12 @@ private const val MarkerCircleStrokeWidth = 2.0
 private const val MarkerLabelTextSize = 13.0
 private const val MarkerLabelHaloWidth = 1.5
 private val MarkerLabelOffset = listOf(0.0, -1.8)
+
+private val RouteLineColor = Color(0xFFB8C4FF)
+private const val RouteLineWidth = 3.5
+private const val RouteLineOpacity = 0.9
+private const val RouteLineDrawDurationMillis = 1600
+private const val RouteLineMinimumPoints = 2
 
 @OptIn(MapboxExperimental::class)
 @Composable
@@ -101,6 +112,7 @@ fun FlightGlobe(
         }
 
         if (route != null) {
+            RoutePolyline(route = route)
             AirportMarker(airport = route.departure, accentColor = DepartureMarkerColor)
             AirportMarker(airport = route.destination, accentColor = DestinationMarkerColor)
         }
@@ -143,6 +155,35 @@ fun FlightGlobe(
                 .duration(RouteCameraFlyToDurationMillis)
                 .build()
         )
+    }
+}
+
+@Composable
+@MapboxMapComposable
+private fun RoutePolyline(route: FlightRoute) {
+    val progress = remember(route) { Animatable(0f) }
+
+    LaunchedEffect(route) {
+        progress.snapTo(0f)
+        progress.animateTo(
+            targetValue = 1f,
+            animationSpec = tween(durationMillis = RouteLineDrawDurationMillis, easing = LinearEasing)
+        )
+    }
+
+    val visiblePointCount = (route.coordinates.size * progress.value)
+        .toInt()
+        .coerceIn(RouteLineMinimumPoints, route.coordinates.size)
+
+    if (visiblePointCount >= RouteLineMinimumPoints) {
+        val points = remember(route, visiblePointCount) {
+            route.coordinates.take(visiblePointCount).map { Point.fromLngLat(it.longitude, it.latitude) }
+        }
+        val lineState = remember(route) { PolylineAnnotationState() }
+        lineState.lineColor = RouteLineColor
+        lineState.lineWidth = RouteLineWidth
+        lineState.lineOpacity = RouteLineOpacity
+        PolylineAnnotation(points = points, polylineAnnotationState = lineState)
     }
 }
 
