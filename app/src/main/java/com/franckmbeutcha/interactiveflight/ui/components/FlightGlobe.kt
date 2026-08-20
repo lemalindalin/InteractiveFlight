@@ -3,20 +3,32 @@ package com.franckmbeutcha.interactiveflight.ui.components
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CloudOff
 import androidx.compose.material.icons.filled.Flight
+import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.franckmbeutcha.interactiveflight.domain.model.Airport
@@ -26,6 +38,7 @@ import com.franckmbeutcha.interactiveflight.ui.theme.InteractiveFlightTheme
 import com.mapbox.android.gestures.MoveGestureDetector
 import com.mapbox.geojson.Point
 import com.mapbox.maps.EdgeInsets
+import com.mapbox.maps.MapLoadingErrorType
 import com.mapbox.maps.MapboxExperimental
 import com.mapbox.maps.extension.compose.MapEffect
 import com.mapbox.maps.extension.compose.MapboxMap
@@ -84,11 +97,39 @@ private const val PlaneFlightDurationMillis = 4000
 private const val PlaneStartDelayMillis = 1600L
 private const val PlaneIconBaseHeadingDegrees = 0.0
 
-@OptIn(MapboxExperimental::class)
 @Composable
 fun FlightGlobe(
     route: FlightRoute?,
     modifier: Modifier = Modifier
+) {
+    var mapLoadFailed by remember { mutableStateOf(false) }
+    var retryToken by remember { mutableStateOf(0) }
+
+    if (mapLoadFailed) {
+        GlobeLoadErrorContent(
+            modifier = modifier.fillMaxSize(),
+            onRetry = {
+                mapLoadFailed = false
+                retryToken++
+            }
+        )
+    } else {
+        key(retryToken) {
+            MapboxGlobe(
+                route = route,
+                modifier = modifier,
+                onMapLoadFailed = { mapLoadFailed = true }
+            )
+        }
+    }
+}
+
+@OptIn(MapboxExperimental::class)
+@Composable
+private fun MapboxGlobe(
+    route: FlightRoute?,
+    modifier: Modifier,
+    onMapLoadFailed: () -> Unit
 ) {
     val mapViewportState = rememberMapViewportState {
         setCameraOptions {
@@ -123,10 +164,16 @@ fun FlightGlobe(
                 override fun onMoveEnd(detector: MoveGestureDetector) = Unit
             }
             mapView.gestures.addOnMoveListener(moveListener)
+            val errorSubscription = mapView.mapboxMap.subscribeMapLoadingError { error ->
+                if (error.type == MapLoadingErrorType.STYLE) {
+                    onMapLoadFailed()
+                }
+            }
             try {
                 awaitCancellation()
             } finally {
                 mapView.gestures.removeOnMoveListener(moveListener)
+                errorSubscription.cancel()
             }
         }
 
@@ -175,6 +222,39 @@ fun FlightGlobe(
                 .duration(RouteCameraFlyToDurationMillis)
                 .build()
         )
+    }
+}
+
+@Composable
+private fun GlobeLoadErrorContent(
+    modifier: Modifier = Modifier,
+    onRetry: () -> Unit
+) {
+    Box(
+        modifier = modifier.background(MaterialTheme.colorScheme.surface),
+        contentAlignment = Alignment.Center
+    ) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+            modifier = Modifier.padding(24.dp)
+        ) {
+            Icon(
+                imageVector = Icons.Default.CloudOff,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(40.dp)
+            )
+            Text(
+                text = "Unable to load the globe. Please try again.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center
+            )
+            Button(onClick = onRetry) {
+                Text("Retry")
+            }
+        }
     }
 }
 
