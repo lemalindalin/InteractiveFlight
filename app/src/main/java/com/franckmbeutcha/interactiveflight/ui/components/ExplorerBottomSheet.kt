@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -74,7 +73,6 @@ fun ExplorerBottomSheet(
     onSwapAirports: () -> Unit,
     onShowRouteClicked: () -> Unit,
     onClearRoute: () -> Unit,
-    onNonExploreItemSelected: () -> Unit,
     modifier: Modifier = Modifier,
     onHeightMeasured: (Int) -> Unit = {}
 ) {
@@ -106,7 +104,11 @@ fun ExplorerBottomSheet(
             color = SheetBackground,
             shadowElevation = 16.dp
         ) {
-            Column(modifier = Modifier.fillMaxWidth()) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .navigationBarsPadding()
+            ) {
                 SheetTitleBar(
                     isExpanded = isExpanded,
                     onToggle = {
@@ -156,13 +158,6 @@ fun ExplorerBottomSheet(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 16.dp, vertical = 8.dp)
-                )
-
-                Spacer(modifier = Modifier.weight(1f))
-
-                BottomNavigationBar(
-                    onNonExploreItemSelected = onNonExploreItemSelected,
-                    modifier = Modifier.navigationBarsPadding()
                 )
             }
         }
@@ -232,7 +227,6 @@ private fun ExplorerBottomSheetEmptyPreview() {
             onSwapAirports = {},
             onShowRouteClicked = {},
             onClearRoute = {},
-            onNonExploreItemSelected = {},
             modifier = Modifier.height(560.dp)
         )
     }
@@ -268,7 +262,6 @@ private fun ExplorerBottomSheetRouteInfoPreview() {
             onSwapAirports = {},
             onShowRouteClicked = {},
             onClearRoute = {},
-            onNonExploreItemSelected = {},
             modifier = Modifier.height(560.dp)
         )
     }

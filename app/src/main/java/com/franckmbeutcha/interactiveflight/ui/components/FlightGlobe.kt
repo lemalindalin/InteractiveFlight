@@ -152,7 +152,7 @@ private fun MapboxGlobe(
             MapboxStandardStyle(
                 standardStyleState = rememberStandardStyleState {
                     projection = Projection.GLOBE
-                    configurationsState.lightPreset = LightPresetValue.NIGHT
+                    configurationsState.lightPreset = LightPresetValue.DAY
                 }
             )
         }
