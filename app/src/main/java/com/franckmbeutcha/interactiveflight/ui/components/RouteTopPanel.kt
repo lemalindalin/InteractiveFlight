@@ -9,10 +9,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material.icons.Icons
@@ -33,8 +32,6 @@ import com.franckmbeutcha.interactiveflight.domain.model.Airport
 import com.franckmbeutcha.interactiveflight.domain.model.FlightRoute
 import com.franckmbeutcha.interactiveflight.domain.model.GeoCoordinate
 import com.franckmbeutcha.interactiveflight.ui.theme.InteractiveFlightTheme
-
-private val PanelHeight = 260.dp
 
 @Composable
 fun RouteTopPanel(
@@ -75,12 +72,10 @@ fun RouteTopPanel(
     HorizontalPager(
         state = pagerState,
         userScrollEnabled = canShowRoute || route != null,
-        modifier = modifier
-            .fillMaxWidth()
-            .height(PanelHeight)
+        modifier = modifier.fillMaxWidth()
     ) { page ->
         when (page) {
-            0 -> Column(modifier = Modifier.fillMaxSize()) {
+            0 -> Column(modifier = Modifier.fillMaxWidth()) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -133,7 +128,12 @@ fun RouteTopPanel(
                 }
             }
 
-            else -> Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            else -> Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .wrapContentHeight(),
+                contentAlignment = Alignment.Center
+            ) {
                 when {
                     isRouteLoading -> RouteLoadingIndicator()
                     route != null -> RouteInfoCard(route = route, modifier = Modifier.fillMaxWidth())
@@ -146,7 +146,7 @@ fun RouteTopPanel(
 @Preview(showBackground = true)
 @Composable
 private fun RouteTopPanelFieldsPreview() {
-    InteractiveFlightTheme(darkTheme = true, dynamicColor = false) {
+    InteractiveFlightTheme(darkTheme = false, dynamicColor = false) {
         RouteTopPanel(
             departure = null,
             destination = null,
@@ -171,7 +171,7 @@ private fun RouteTopPanelRouteInfoPreview() {
     val yyz = Airport("YYZ", "Toronto Pearson International Airport", "Toronto", "Canada", 43.6777, -79.6248)
     val lhr = Airport("LHR", "London Heathrow Airport", "London", "United Kingdom", 51.4700, -0.4543)
 
-    InteractiveFlightTheme(darkTheme = true, dynamicColor = false) {
+    InteractiveFlightTheme(darkTheme = false, dynamicColor = false) {
         RouteTopPanel(
             departure = yyz,
             destination = lhr,
