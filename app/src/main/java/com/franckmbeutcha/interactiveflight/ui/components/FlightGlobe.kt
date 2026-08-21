@@ -81,7 +81,7 @@ private const val RouteCameraMaxZoom = 6.0
 private val ContrastDarkColor = Color(0xFF1A1C23)
 
 private val DepartureMarkerColor = Color(0xFF4D7CFF)
-private val DestinationMarkerColor = Color(0xFFA348E0)
+private val DestinationMarkerColor = Color(0xFF10B981)
 private const val MarkerCircleRadius = 8.0
 private const val MarkerCircleStrokeWidth = 2.0
 private const val MarkerLabelTextSize = 13.0

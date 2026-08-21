@@ -57,8 +57,8 @@ private val ContainerBackground = Color(0xFFF4F5F9)
 private val ContainerBorder = Color(0xFFE2E4EC)
 private val DividerColor = Color(0xFFE7E9F0)
 private val DepartureAccent = Color(0xFF4D7CFF)
-private val ArrivalAccent = Color(0xFFA348E0)
-private val StatPurpleAccent = Color(0xFFA348E0)
+private val ArrivalAccent = Color(0xFF10B981)
+private val StatAccentColor = Color(0xFF10B981)
 private val DragHandleColor = Color(0xFFD5D8E0)
 private val PrimaryTextColor = Color(0xFF1A1C23)
 private val SecondaryTextColor = Color(0xFF6B7280)
@@ -105,13 +105,13 @@ fun RouteInfoCard(
             ) {
                 RouteStat(
                     icon = Icons.Default.Schedule,
-                    accentColor = StatPurpleAccent,
+                    accentColor = StatAccentColor,
                     label = "Duration",
                     value = formatDuration(route.estimatedDurationMinutes)
                 )
                 RouteStat(
                     icon = Icons.Default.Flight,
-                    accentColor = StatPurpleAccent,
+                    accentColor = StatAccentColor,
                     label = "Distance",
                     value = formatDistance(route.distanceKm)
                 )
