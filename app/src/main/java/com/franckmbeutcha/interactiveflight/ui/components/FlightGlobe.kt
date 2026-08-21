@@ -53,8 +53,8 @@ import com.mapbox.maps.extension.compose.annotation.generated.PolylineAnnotation
 import com.mapbox.maps.extension.compose.annotation.generated.PolylineAnnotationState
 import com.mapbox.maps.extension.compose.style.projection.generated.Projection
 import com.mapbox.maps.extension.compose.style.standard.LightPresetValue
-import com.mapbox.maps.extension.compose.style.standard.MapboxStandardSatelliteStyle
-import com.mapbox.maps.extension.compose.style.standard.rememberStandardSatelliteStyleState
+import com.mapbox.maps.extension.compose.style.standard.MapboxStandardStyle
+import com.mapbox.maps.extension.compose.style.standard.rememberStandardStyleState
 import com.mapbox.maps.plugin.animation.MapAnimationOptions
 import com.mapbox.maps.plugin.gestures.OnMoveListener
 import com.mapbox.maps.plugin.gestures.gestures
@@ -69,7 +69,8 @@ import kotlinx.coroutines.isActive
 
 private const val InitialCenterLongitude = 0.0
 private const val InitialCenterLatitude = 20.0
-private const val InitialZoom = 0.5
+private const val InitialZoom = 1.2
+private const val InitialPitch = 0.0
 private const val AutoRotationTickMillis = 50L
 private const val AutoRotationDegreesPerSecond = 360.0 / 90.0
 
@@ -100,7 +101,8 @@ private const val PlaneIconBaseHeadingDegrees = 0.0
 @Composable
 fun FlightGlobe(
     route: FlightRoute?,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    routeBottomFramingPaddingPx: Double = RouteCameraFramingPaddingPx
 ) {
     var mapLoadFailed by remember { mutableStateOf(false) }
     var retryToken by remember { mutableStateOf(0) }
@@ -118,6 +120,7 @@ fun FlightGlobe(
             MapboxGlobe(
                 route = route,
                 modifier = modifier,
+                routeBottomFramingPaddingPx = routeBottomFramingPaddingPx,
                 onMapLoadFailed = { mapLoadFailed = true }
             )
         }
@@ -129,13 +132,14 @@ fun FlightGlobe(
 private fun MapboxGlobe(
     route: FlightRoute?,
     modifier: Modifier,
+    routeBottomFramingPaddingPx: Double,
     onMapLoadFailed: () -> Unit
 ) {
     val mapViewportState = rememberMapViewportState {
         setCameraOptions {
             center(Point.fromLngLat(InitialCenterLongitude, InitialCenterLatitude))
             zoom(InitialZoom)
-            pitch(0.0)
+            pitch(InitialPitch)
         }
     }
 
@@ -145,8 +149,8 @@ private fun MapboxGlobe(
         modifier = modifier.fillMaxSize(),
         mapViewportState = mapViewportState,
         style = {
-            MapboxStandardSatelliteStyle(
-                standardSatelliteStyleState = rememberStandardSatelliteStyleState {
+            MapboxStandardStyle(
+                standardStyleState = rememberStandardStyleState {
                     projection = Projection.GLOBE
                     configurationsState.lightPreset = LightPresetValue.NIGHT
                 }
@@ -211,7 +215,7 @@ private fun MapboxGlobe(
             coordinatesPadding = EdgeInsets(
                 RouteCameraFramingPaddingPx,
                 RouteCameraFramingPaddingPx,
-                RouteCameraFramingPaddingPx,
+                routeBottomFramingPaddingPx,
                 RouteCameraFramingPaddingPx
             ),
             maxZoom = RouteCameraMaxZoom
