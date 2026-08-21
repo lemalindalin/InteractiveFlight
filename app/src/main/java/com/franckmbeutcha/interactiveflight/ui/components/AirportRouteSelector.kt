@@ -37,14 +37,15 @@ import androidx.compose.ui.unit.sp
 import com.franckmbeutcha.interactiveflight.domain.model.Airport
 import com.franckmbeutcha.interactiveflight.ui.theme.InteractiveFlightTheme
 
-private val ContainerBackground = Color(0xE60E1420)
-private val ContainerBorder = Color(0x4D7C8AB8)
-private val DividerColor = Color(0x337C8AB8)
+private val ContainerBackground = Color(0xFFF4F5F9)
+private val ContainerBorder = Color(0xFFE2E4EC)
+private val DividerColor = Color(0xFFE7E9F0)
 private val DepartureAccent = Color(0xFF4D7CFF)
 private val DestinationAccent = Color(0xFFA348E0)
-private val SecondaryTextColor = Color(0xFFAAAAAA)
-private val ClearButtonBackground = Color(0x33FFFFFF)
-private val ClearButtonIconColor = Color(0xFFBBBBBB)
+private val PrimaryTextColor = Color(0xFF1A1C23)
+private val SecondaryTextColor = Color(0xFF6B7280)
+private val ClearButtonBackground = Color(0xFFE7E9F0)
+private val ClearButtonIconColor = Color(0xFF6B7280)
 
 @Composable
 fun AirportRouteSelector(
@@ -126,7 +127,7 @@ private fun AirportSelectionField(
             if (airport != null) {
                 Text(
                     text = buildAnnotatedString {
-                        withStyle(SpanStyle(color = Color.White)) {
+                        withStyle(SpanStyle(color = PrimaryTextColor)) {
                             append(airport.city)
                         }
                         withStyle(SpanStyle(color = SecondaryTextColor)) {
@@ -171,7 +172,7 @@ private fun AirportSelectionField(
 @Preview(showBackground = true)
 @Composable
 private fun AirportRouteSelectorEmptyPreview() {
-    InteractiveFlightTheme(darkTheme = true, dynamicColor = false) {
+    InteractiveFlightTheme(darkTheme = false, dynamicColor = false) {
         AirportRouteSelector(
             departure = null,
             destination = null,
@@ -186,7 +187,7 @@ private fun AirportRouteSelectorEmptyPreview() {
 @Preview(showBackground = true)
 @Composable
 private fun AirportRouteSelectorFilledPreview() {
-    InteractiveFlightTheme(darkTheme = true, dynamicColor = false) {
+    InteractiveFlightTheme(darkTheme = false, dynamicColor = false) {
         AirportRouteSelector(
             departure = Airport(
                 iataCode = "SFO",
