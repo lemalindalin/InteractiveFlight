@@ -78,22 +78,24 @@ private const val RouteCameraFlyToDurationMillis = 1400L
 private const val RouteCameraFramingPaddingPx = 120.0
 private const val RouteCameraMaxZoom = 6.0
 
+private val ContrastDarkColor = Color(0xFF1A1C23)
+
 private val DepartureMarkerColor = Color(0xFF4D7CFF)
 private val DestinationMarkerColor = Color(0xFFA348E0)
 private const val MarkerCircleRadius = 8.0
 private const val MarkerCircleStrokeWidth = 2.0
 private const val MarkerLabelTextSize = 13.0
-private const val MarkerLabelHaloWidth = 1.5
+private const val MarkerLabelHaloWidth = 1.8
 private val MarkerLabelOffset = listOf(0.0, -1.8)
 
-private val RouteLineColor = Color(0xFFB8C4FF)
+private val RouteLineColor = Color(0xFF3D5AFE)
 private const val RouteLineWidth = 3.5
-private const val RouteLineOpacity = 0.9
+private const val RouteLineOpacity = 0.95
 private const val RouteLineDrawDurationMillis = 1600
 private const val RouteLineMinimumPoints = 2
 
-private val PlaneIconColor = Color.White
-private val PlaneIconSize = 22.dp
+private val PlaneIconColor = ContrastDarkColor
+private val PlaneIconSize = 34.dp
 private const val PlaneFlightDurationMillis = 4000
 private const val PlaneStartDelayMillis = 1600L
 private const val PlaneIconBaseHeadingDegrees = 0.0
@@ -364,8 +366,8 @@ private fun AirportMarker(airport: Airport, accentColor: Color) {
 
     val labelState = remember { PointAnnotationState() }
     labelState.textField = airport.iataCode
-    labelState.textColor = Color.White
-    labelState.textHaloColor = Color.Black
+    labelState.textColor = ContrastDarkColor
+    labelState.textHaloColor = Color.White
     labelState.textHaloWidth = MarkerLabelHaloWidth
     labelState.textSize = MarkerLabelTextSize
     labelState.textOffset = MarkerLabelOffset

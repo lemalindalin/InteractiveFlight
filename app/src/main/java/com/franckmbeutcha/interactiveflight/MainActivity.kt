@@ -14,7 +14,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            InteractiveFlightTheme(darkTheme = true, dynamicColor = false) {
+            InteractiveFlightTheme(darkTheme = false, dynamicColor = false) {
                 RouteExplorerScreen()
             }
         }
