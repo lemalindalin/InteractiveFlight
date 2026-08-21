@@ -53,17 +53,18 @@ import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
-private val ContainerBackground = Color(0xE60E1420)
-private val ContainerBorder = Color(0x4D7C8AB8)
-private val DividerColor = Color(0x26FFFFFF)
+private val ContainerBackground = Color(0xFFF4F5F9)
+private val ContainerBorder = Color(0xFFE2E4EC)
+private val DividerColor = Color(0xFFE7E9F0)
 private val DepartureAccent = Color(0xFF4D7CFF)
 private val ArrivalAccent = Color(0xFFA348E0)
 private val StatPurpleAccent = Color(0xFFA348E0)
-private val DragHandleColor = Color(0xFF3A4258)
-private val SecondaryTextColor = Color(0xFFAAAAAA)
-private val CityTextColor = Color(0xFFDDDDDD)
-private val DashedLineColor = Color(0xFF5A6272)
-private val PlaneIndicatorColor = Color(0xFF9CA3AF)
+private val DragHandleColor = Color(0xFFD5D8E0)
+private val PrimaryTextColor = Color(0xFF1A1C23)
+private val SecondaryTextColor = Color(0xFF6B7280)
+private val CityTextColor = Color(0xFF3A3D4A)
+private val DashedLineColor = Color(0xFFD5D8E0)
+private val PlaneIndicatorColor = Color(0xFF8B93A5)
 
 private val CardDateTimeFormatter = DateTimeFormatter.ofPattern("MMM d, h:mm a", Locale.US)
 
@@ -175,7 +176,7 @@ private fun RouteStat(icon: ImageVector, accentColor: Color, label: String, valu
         Spacer(modifier = Modifier.width(8.dp))
         Column {
             Text(text = label, fontSize = 13.sp, fontWeight = FontWeight.Medium, color = accentColor)
-            Text(text = value, fontSize = 21.sp, fontWeight = FontWeight.SemiBold, color = Color.White)
+            Text(text = value, fontSize = 21.sp, fontWeight = FontWeight.SemiBold, color = PrimaryTextColor)
         }
     }
 }
@@ -192,7 +193,7 @@ private fun DepartureArrivalInfo(
 ) {
     Column(modifier = modifier, horizontalAlignment = horizontalAlignment) {
         Text(text = label, fontSize = 13.sp, fontWeight = FontWeight.Medium, color = accentColor)
-        Text(text = code, fontSize = 25.sp, fontWeight = FontWeight.SemiBold, color = Color.White)
+        Text(text = code, fontSize = 25.sp, fontWeight = FontWeight.SemiBold, color = PrimaryTextColor)
         Text(text = city, fontSize = 14.sp, color = CityTextColor)
         Text(text = dateTime, fontSize = 14.sp, color = SecondaryTextColor)
     }
@@ -263,7 +264,7 @@ private fun RouteInfoCardPreview() {
     val yyz = Airport("YYZ", "Toronto Pearson International Airport", "Toronto", "Canada", 43.6777, -79.6248)
     val lhr = Airport("LHR", "London Heathrow Airport", "London", "United Kingdom", 51.4700, -0.4543)
 
-    InteractiveFlightTheme(darkTheme = true, dynamicColor = false) {
+    InteractiveFlightTheme(darkTheme = false, dynamicColor = false) {
         RouteInfoCard(
             route = FlightRoute(
                 departure = yyz,
